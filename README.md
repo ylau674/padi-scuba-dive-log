@@ -1,17 +1,17 @@
-# ⭐ PADI Scuba Dive Log System
+# PADI Scuba Dive Log System
 
 A portable, web-based dive logging system for recording scuba dive data with PADI Recreational Dive Planner (RDP) decompression calculations.
 
 ## Features
 
-✨ **Core Capabilities:**
-- 📝 Multi-dive logging form with comprehensive dive parameters
-- 🔢 PADI RDP-based pressure group calculations
-- ⏱️ Decompression and NDL (No Decompression Limit) calculations
-- 📊 Depth profile visualization
-- 💾 Persistent local storage
-- 🌐 Works offline (HTML + JavaScript)
-- 📱 Responsive design
+**Core Capabilities:**
+- Multi-dive logging form with comprehensive dive parameters
+- PADI RDP-based pressure group calculations
+- Decompression and NDL (No Decompression Limit) calculations
+- Depth profile visualization
+- Persistent local storage
+- Works offline (HTML + JavaScript)
+- Responsive design
 
 ## Project Structure
 
@@ -97,7 +97,7 @@ Reference documentation containing:
 - **Tissue Model**: Standard 12-compartment Bühlmann model
 - **Gas Mixes**: Support for air, nitrox, and trimix profiles
 
-## ⚠️ DISCLAIMER
+## DISCLAIMER
 
 **This application is for educational and recreational planning purposes only.**
 

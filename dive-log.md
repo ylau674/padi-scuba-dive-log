@@ -1,4 +1,4 @@
-# ⭐ Scuba Multi-Dive Log - Markdown Template
+# Scuba Multi-Dive Log - Markdown Template
 
 ## File Purpose
 Provides a structured markdown template for documenting scuba dives with
