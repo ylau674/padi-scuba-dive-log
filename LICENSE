@@ -1,0 +1,42 @@
+# License
+
+## Educational Use License
+
+This PADI Scuba Dive Log System is provided for educational and recreational planning purposes only.
+
+### Usage Terms
+
+- **Educational Purpose**: This software is designed to demonstrate dive table calculations and logging procedures
+- **Reference Only**: Actual PADI Recreational Dive Planner tables should be consulted for dive operations
+- **No Commercial Use**: This educational implementation is not for commercial diving operations
+- **Simplified Model**: This is a simplified reference implementation; professional systems should use certified dive computers
+
+### PADI Notice
+
+The PADI Recreational Dive Planner (RDP) is proprietary to Professional Association of Diving Instructors (PADI). This implementation provides a reference version for educational purposes. Always consult official PADI materials and dive tables for actual diving operations.
+
+### Liability Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+### Safety Responsibility
+
+Users of this software are solely responsible for:
+- Following all diving safety procedures
+- Obtaining proper diving certification
+- Using certified dive computers and tables
+- Never diving alone
+- Consulting with qualified dive masters
+- Adhering to local and jurisdictional diving regulations
+
+Diving is inherently dangerous. This software is a tool only and does not replace:
+- Professional dive training
+- Certified dive computers
+- Proper safety equipment
+- Experienced dive leadership
+
+## Use at Your Own Risk
+
+By using this software, you acknowledge that you understand the risks associated with diving and assume full responsibility for your safety and the safety of others in your care.

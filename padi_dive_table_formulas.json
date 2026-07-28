@@ -1,0 +1,374 @@
+{
+  "title": "PADI Dive Table Calculations - Reference for JavaScript Implementation",
+  "disclaimer": "This document provides standard recreational dive table formulas and algorithms. PADI RDP is proprietary. Actual PADI tables should be consulted for operational use.",
+  "version": "1.0",
+  "last_updated": "2026-07-17",
+
+  "1_pressure_group_calculation": {
+    "description": "Calculate Pressure Group (PG) from maximum depth and bottom time",
+    "algorithm": "Lookup-based from dive table or calculated using tissue compartment model",
+    "depth_time_ranges": {
+      "note": "Standard recreational depth ranges for air",
+      "depths_feet": [40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140],
+      "depths_meters": [12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42]
+    },
+    "javascript_implementation": {
+      "method_1": "Direct Table Lookup (Most Common)",
+      "pseudocode": "pressure_group = RDPTable[depth][bottom_time]",
+      "example": {
+        "depth_feet": 60,
+        "bottom_time_minutes": 40,
+        "resulting_pressure_group": "K",
+        "note": "At 60 ft for 40 minutes, diver receives Pressure Group K"
+      },
+      "method_2": "Linear Interpolation for Non-Standard Depths",
+      "formula": "PG_value = PG_at_lower_depth + (depth_difference / standard_increment) * (PG_at_higher_depth - PG_at_lower_depth)",
+      "steps": [
+        "Round depth up to nearest standard depth",
+        "Round bottom time up to nearest table time interval",
+        "Look up PG from RDP table"
+      ]
+    },
+    "pressure_groups": {
+      "letter_system": "A through Z (26 groups)",
+      "nitrogen_loading": "Each group represents nitrogen tissue loading percentage",
+      "group_A": "Minimal nitrogen loading (~5%)",
+      "group_Z": "Maximum nitrogen loading (~95%)",
+      "representative_values": {
+        "group_A": 5,
+        "group_C": 15,
+        "group_E": 25,
+        "group_H": 40,
+        "group_M": 60,
+        "group_Z": 95
+      }
+    }
+  },
+
+  "2_no_decompression_limit_ndl": {
+    "description": "Maximum bottom time at depth without requiring decompression stops",
+    "calculation_method": "Lookup from RDP table based on depth",
+    "formula": "NDL = Table[depth][maximum_no_stop_time]",
+    "depth_ndl_table_air": {
+      "note": "Standard values for air in recreational diving",
+      "35_feet_10_meters": 310,
+      "40_feet_12_meters": 200,
+      "50_feet_15_meters": 100,
+      "60_feet_18_meters": 55,
+      "70_feet_21_meters": 35,
+      "80_feet_24_meters": 25,
+      "90_feet_27_meters": 18,
+      "100_feet_30_meters": 15,
+      "110_feet_33_meters": 12,
+      "120_feet_36_meters": 10,
+      "130_feet_39_meters": 8
+    },
+    "javascript_implementation": {
+      "approach": "Use lookup table with interpolation",
+      "pseudocode": `
+        function getNDL(depthFeet) {
+          let standardDepth = Math.ceil(depthFeet / 10) * 10;
+          if (depthFeet % 10 !== 0) {
+            // Interpolate
+            let lower = standardDepth - 10;
+            let upper = standardDepth;
+            let lowerNDL = NDL_TABLE[lower];
+            let upperNDL = NDL_TABLE[upper];
+            return lowerNDL + ((depthFeet - lower) / 10) * (upperNDL - lowerNDL);
+          }
+          return NDL_TABLE[standardDepth];
+        }
+      `
+    },
+    "safety_considerations": [
+      "Always use the shortest NDL for the deepest depth reached",
+      "Account for multi-level dives by recalculating at each depth change",
+      "Never dive to bottom time - surface with safety margin"
+    ]
+  },
+
+  "3_residual_nitrogen_calculation": {
+    "description": "Nitrogen remaining in tissues from previous dive(s)",
+    "formula_basic": "RN% = Tissue_N2_Content - Atmosphere_N2_Content",
+    "calculation_method": "Using surface interval and tissue compartment halftimes",
+    "nitrogen_elimination_model": {
+      "tissue_compartments": "12-16 tissue types with different halftimes (min)",
+      "fast_tissues": [5, 8, 12, 18, 27],
+      "medium_tissues": [38, 54, 77],
+      "slow_tissues": [109, 146, 187, 239, 305, 385]
+    },
+    "exponential_decay_formula": "N2_remaining = N2_initial * 0.5^(surface_interval / tissue_halftime)",
+    "javascript_implementation": {
+      "pseudocode": `
+        function residualNitrogen(initialN2, surfaceIntervalMinutes, tissueHalfTimeMinutes) {
+          let elapsedHalftimes = surfaceIntervalMinutes / tissueHalfTimeMinutes;
+          let decayFactor = Math.pow(0.5, elapsedHalftimes);
+          return initialN2 * decayFactor;
+        }
+      `,
+      "example": {
+        "initial_n2_tissue_content": 80,
+        "surface_interval_hours": 2,
+        "surface_interval_minutes": 120,
+        "tissue_halftime": 40,
+        "calculation": "80 * 0.5^(120/40) = 80 * 0.5^3 = 10% remaining"
+      }
+    },
+    "surface_interval_interpretation": {
+      "less_than_10_minutes": "Tissue N2 increases further",
+      "10_minutes_to_12_hours": "N2 elimination occurs",
+      "12_hours": "Approximately 95% elimination from most tissues",
+      "24_hours": "Most tissues return to sea level saturation (~79% N2)",
+      "48_hours_plus": "All tissues at sea level saturation"
+    }
+  },
+
+  "4_adjusted_limit_calculation": {
+    "description": "Maximum bottom time at depth accounting for residual nitrogen",
+    "formula": "Adjusted Limit = Maximum NDL - (Residual Nitrogen Effect)",
+    "rdt_specific_formula": "AL = Base_NDL * (1 - Previous_Pressure_Group_Factor)",
+    "calculation_steps": [
+      "Determine previous dive's ending pressure group",
+      "Look up repressurization time from RDP table (surface interval to new PG)",
+      "Calculate new maximum bottom time at new depth",
+      "Subtract previous nitrogen loading from standard NDL"
+    ],
+    "javascript_implementation": {
+      "pseudocode": `
+        function adjustedLimit(previousPG, surfaceIntervalMinutes, newDepthFeet) {
+          let standardNDL = getNDL(newDepthFeet);
+          let nitrogren factor = getPressureGroupNitrogenFactor(previousPG);
+          let adjustedNDL = standardNDL * (1 - nitrogenFactor);
+          return Math.floor(adjustedNDL);
+        }
+      `,
+      "nitrogen_factor_by_group": {
+        "A": 0.05,
+        "B": 0.10,
+        "C": 0.15,
+        "D": 0.20,
+        "E": 0.25,
+        "F": 0.30,
+        "G": 0.35,
+        "H": 0.40,
+        "I": 0.45,
+        "J": 0.50,
+        "K": 0.55,
+        "L": 0.60,
+        "M": 0.65,
+        "N": 0.70,
+        "O": 0.75,
+        "Z": 0.95,
+        "note": "Approximate factors; PADI uses proprietary table"
+      }
+    }
+  },
+
+  "5_safety_margin_calculation": {
+    "description": "Additional time reserve for safety",
+    "standard_recommendations": {
+      "recreational_diving": "5-10 minutes reserve at end of dive",
+      "surface_interval_minimum": "3-5 minutes at 15 feet (5 meters) safety stop"
+    },
+    "calculations": {
+      "time_to_surface": "depth_feet / 30 = ascent_time_minutes (30 ft/min standard rate)",
+      "example": "From 60 feet: 60 / 30 = 2 minutes to ascend",
+      "safety_stop_time": "Always 3-5 minutes at 15 feet before surfacing",
+      "total_time_calculation": "Bottom_time + Ascent_time + Safety_Stop_Time + Reserve"
+    },
+    "javascript_implementation": {
+      "pseudocode": `
+        function calculateTotalDiveTime(depthFeet, bottomTimeMinutes) {
+          let ascentRateFeetPerMin = 30;
+          let ascentTimeMin = depthFeet / ascentRateFeetPerMin;
+          let safetyStopTime = 5; // minutes
+          let safetyReserveMin = 5;
+          
+          let totalTime = bottomTimeMin + ascentTimeMin + safetyStopTime + safetyReserveMin;
+          
+          return {
+            bottomTime: bottomTimeMinutes,
+            ascentTime: ascentTimeMin,
+            safetyStop: safetyStopTime,
+            reserve: safetyReserveMin,
+            totalTime: totalTime
+          };
+        }
+      `
+    }
+  },
+
+  "padi_rdp_table_structure": {
+    "format": "2D Lookup Table",
+    "columns": [
+      "Depth (feet/meters)",
+      "10 min",
+      "15 min",
+      "20 min",
+      "25 min",
+      "30 min",
+      "35 min",
+      "40 min",
+      "45 min",
+      "50 min",
+      "60 min",
+      "70 min",
+      "80 min",
+      "90 min",
+      "100+ min"
+    ],
+    "rows": [
+      "35 ft / 10 m",
+      "40 ft / 12 m",
+      "50 ft / 15 m",
+      "60 ft / 18 m",
+      "70 ft / 21 m",
+      "80 ft / 24 m",
+      "90 ft / 27 m",
+      "100 ft / 30 m",
+      "110 ft / 33 m",
+      "120 ft / 36 m",
+      "130 ft / 39 m"
+    ],
+    "example_entry": {
+      "depth": "60 ft",
+      "bottom_time": "40 min",
+      "pressure_group": "K",
+      "note": "Cell at intersection of 60 ft row and 40 min column"
+    },
+    "conversion_rules": {
+      "round_depth": "Round UP to nearest 10-foot increment",
+      "round_time": "Round UP to nearest table interval",
+      "example": "Actual depth 63 ft, time 37 min => Use 70 ft row, 40 min column"
+    }
+  },
+
+  "multi_level_dive_calculations": {
+    "description": "Calculating pressure groups for dives with multiple depth changes",
+    "methodology": "Use deepest depth and total bottom time, OR use sequential depth accounting",
+    "simple_method": {
+      "approach": "Square profile assumption",
+      "steps": [
+        "Use maximum depth reached",
+        "Use total bottom time",
+        "Look up resulting pressure group"
+      ]
+    },
+    "accurate_method": {
+      "approach": "Sequential level-by-level",
+      "steps": [
+        "Calculate nitrogen loading at each depth interval",
+        "Accumulate total nitrogen exposure",
+        "Determine final pressure group"
+      ]
+    },
+    "javascript_pseudocode": `
+      function multiLevelDiveGroup(depthTimeSequence, surfaceInterval) {
+        let totalN2Loading = 0;
+        
+        // depthTimeSequence = [{depth: 80, time: 10}, {depth: 50, time: 20}, ...]
+        for (let segment of depthTimeSequence) {
+          let segmentNitrogen = calculateNitrogenForSegment(segment.depth, segment.time);
+          totalN2Loading += segmentNitrogen;
+        }
+        
+        let pressureGroup = getGroupFromNitrogenLoading(totalN2Loading);
+        return pressureGroup;
+      }
+    `
+  },
+
+  "repetitive_dive_intervals": {
+    "description": "Minimum surface intervals between dives",
+    "general_guidelines": [
+      "24-48 hours recommended between decompression diving",
+      "Minimum 12-16 hours for recreational no-stop diving",
+      "PG-specific repressurization times in PADI tables"
+    ],
+    "calculation": "Use RDP repressurization table: previous_PG + desired_new_PG = repressurization_interval"
+  },
+
+  "depth_pressure_conversion": {
+    "absolute_pressure": "P = 1 + (Depth_feet / 33)",
+    "nitrogen_partial_pressure": "PN2 = Absolute_Pressure * 0.79",
+    "example": {
+      "depth_feet": 60,
+      "absolute_pressure": "1 + (60/33) = 2.82 atm",
+      "pn2": "2.82 * 0.79 = 2.23 atm"
+    }
+  },
+
+  "data_structures_for_javascript": {
+    "dive_profile": {
+      "structure": {
+        "diveNumber": "integer (1, 2, 3...)",
+        "startTime": "ISO timestamp",
+        "maxDepthFeet": "number",
+        "maxDepthMeters": "number",
+        "bottomTimeMinutes": "number",
+        "endingPressureGroup": "string (A-Z)",
+        "safetyStopTime": "number (minutes)",
+        "ascentRate": "number (ft/min or m/min)"
+      }
+    },
+    "surface_interval": {
+      "structure": {
+        "startTime": "ISO timestamp",
+        "endTime": "ISO timestamp",
+        "durationMinutes": "number",
+        "beginningPressureGroup": "string",
+        "endingPressureGroup": "string"
+      }
+    },
+    "padi_table_data": {
+      "type": "Map or 2D Array",
+      "storage_format": {
+        "as_json_object": "{\"35\": {\"10\": \"A\", \"20\": \"B\", ...}, \"50\": {...}}",
+        "as_csv": "depth, 10min, 15min, 20min, ...",
+        "as_array": "[[depth1_row], [depth2_row], ...]"
+      }
+    }
+  },
+
+  "validation_and_safety_checks": {
+    "depth_check": "Confirm depth < 130 ft (40 m) for recreational diving",
+    "time_check": "Confirm bottom time + safety margin < 6 hours total",
+    "pg_check": "Confirm ending PG is A through Z",
+    "surface_interval_check": "Confirm minimum 10 minutes between dives",
+    "nitrogen_saturation": "Confirm total N2 loading does not exceed safe limits"
+  },
+
+  "implementation_notes": {
+    "best_practices": [
+      "Always round UP for safety (depth and time)",
+      "Use established PADI RDP tables for actual diving",
+      "This is educational reference - not a replacement for certified instruction",
+      "Implement redundant safety checks",
+      "Log all dives with accurate times and depths"
+    ],
+    "javascript_libraries": [
+      "Consider using Math.js for precision calculations",
+      "Use Decimal.js for money-like precision with nitrogen percentages",
+      "Store tables as JSON for easy data access"
+    ],
+    "regulatory_compliance": [
+      "Always follow PADI standards for actual diving operations",
+      "Verify implementation against official RDP tables",
+      "Never use simplified calculations for real dives"
+    ]
+  },
+
+  "references": {
+    "standards": [
+      "PADI Recreational Dive Planner (RDP) - Official Tables",
+      "DSAT (Diving Science and Technology) algorithms",
+      "Haldane decompression model",
+      "NASA tissue compartment model (12-16 compartments)"
+    ],
+    "source_documents": [
+      "PADI Diver Manual",
+      "Technical publications on dive tables",
+      "Decompression Sickness and Decompression Theory papers"
+    ]
+  }
+}
