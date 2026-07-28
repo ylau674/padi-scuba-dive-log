@@ -1,0 +1,3 @@
+# .gitignore - Git Exclusion Rules
+# Excludes IDE files, OS artifacts, build outputs, and sensitive files
+# from version control tracking.

@@ -1,4 +1,33 @@
-# ⭐ Scuba Multi-Dive Log
+# ⭐ Scuba Multi-Dive Log - Markdown Template
+
+## File Purpose
+Provides a structured markdown template for documenting scuba dives with
+visual formatting, depth profiles, and comprehensive dive information sections.
+
+## Contents
+- Dive information (number, date, location)
+- Gas details (pressure, type, entry/exit times)
+- Depth and bottom time measurements
+- ASCII depth profile visualization
+- Safety stop data
+- Decompression information
+- Environmental conditions
+- Buddy and instructor details
+- Post-dive notes
+
+## Usage
+Use as a template for creating dive log entries in markdown format.
+Can be exported from the HTML form or manually edited for documentation.
+Supports version control and easy markdown-to-PDF conversion.
+
+## Format
+Markdown with:
+- Structured tables for data organization
+- ASCII art for depth profile visualization
+- Checklist fields for environmental conditions
+- Notes sections for narrative dive summaries
+
+---
 
 ## Overview
 This is a portable dive logging system for recording multiple scuba dives with all essential information in a structured, web-accessible format.

@@ -1,7 +1,49 @@
 /**
  * PADI Dive Table Calculator - JavaScript Implementation
- * Educational reference for recreational diving calculations
- * WARNING: Always consult official PADI tables for actual diving operations
+ * 
+ * Purpose:
+ *   Core calculation engine for PADI Recreational Dive Planner (RDP)
+ *   decompression algorithms and dive table lookups.
+ * 
+ * Functionality:
+ *   - Pressure group calculation from depth and bottom time
+ *   - No-Decompression Limit (NDL) table lookups
+ *   - Tissue compartment saturation modeling (12-compartment Bühlmann)
+ *   - Nitrogen uptake and offgassing calculations
+ *   - Repetitive dive interval adjustments
+ *   - Decompression stop requirements
+ *   - Support for air, nitrox, and trimix gas mixes
+ * 
+ * Key Classes & Methods:
+ *   - PADIDiveTableCalculator: Main calculator class
+ *   - getPressureGroup(depth, bottomTime): Returns pressure group A-Z
+ *   - getNDL(depth): Returns no-decompression limit in minutes
+ *   - calculateTissueSaturation(): Tissue compartment calculations
+ *   - getDecompressionStops(): Required stop depths and times
+ * 
+ * Tables Included:
+ *   - RDP Table: Pressure groups for depth/time combinations (depths 35-130 ft)
+ *   - NDL Table: No-decompression limits by depth
+ *   - Tissue Halftimes: 12 standard compartments for Bühlmann model
+ *   - Nitrogen Factors: Tissue saturation factors for pressure groups
+ * 
+ * Data Format:
+ *   All depths in feet, times in minutes, pressures in Bar/PSI
+ *   Compatibility with metric conversions available
+ * 
+ * Educational Disclaimer:
+ *   This is a simplified reference implementation based on PADI RDP.
+ *   PADI Recreational Dive Planner is proprietary to PADI.
+ *   WARNING: Always consult official PADI tables for actual diving operations.
+ *   Use certified dive computers for all real diving scenarios.
+ * 
+ * Author: ylau674
+ * Version: 1.0
+ * Last Updated: 2026-07-28
+ * 
+ * References:
+ *   - PADI Recreational Dive Planner Manual
+ *   - Bühlmann, A. A. "Decompression — Decompression Sickness"
  */
 
 class PADIDiveTableCalculator {

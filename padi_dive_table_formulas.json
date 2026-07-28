@@ -1,8 +1,26 @@
 {
+  "_file_description": "PADI Dive Table Formulas and Algorithms Reference",
+  "_file_purpose": "Comprehensive reference document containing mathematical formulas, algorithms, and lookup tables for PADI Recreational Dive Planner calculations. Serves as documentation for the padi_dive_calculator.js implementation.",
+  "_file_contents": [
+    "Pressure group calculation algorithms",
+    "No-Decompression Limit (NDL) formulas",
+    "Tissue compartment saturation models (Bühlmann 12-compartment)",
+    "Nitrogen uptake/offgassing factors",
+    "Repetitive dive interval calculations",
+    "Decompression stop requirements",
+    "Gas mix adjustments (air, nitrox, trimix)",
+    "Safety stop calculations",
+    "Depth/pressure conversions",
+    "RDP table lookups (simplified recreational air)"
+  ],
+  "_usage_notes": "Used as reference during development and testing. Can be imported for calculation validation. All depths in feet, times in minutes, pressures in bar.",
+  "_author": "ylau674",
+  "_version": "1.0",
+  
   "title": "PADI Dive Table Calculations - Reference for JavaScript Implementation",
   "disclaimer": "This document provides standard recreational dive table formulas and algorithms. PADI RDP is proprietary. Actual PADI tables should be consulted for operational use.",
   "version": "1.0",
-  "last_updated": "2026-07-17",
+  "last_updated": "2026-07-28",
 
   "1_pressure_group_calculation": {
     "description": "Calculate Pressure Group (PG) from maximum depth and bottom time",
