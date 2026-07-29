@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PADI Scuba Dive Log System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0A0E1A;
+            --ink-2: #0D1424;
+            --panel: #121A2B;
+            --line: #1F2A40;
+            --ghost: #6B7A99;
+            --paper: #E6ECF5;
+            --cyan: #38E1F0;
+            --green: #7BE495;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: var(--ink);
+            color: var(--paper);
+            font-family: "Inter", system-ui, sans-serif;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 60px 24px;
+        }
+        
+        .hero {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        
+        h1 {
+            font-family: "Space Grotesk";
+            font-weight: 700;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #B7C2D6;
+            margin-bottom: 40px;
+            max-width: 60ch;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        .feature-card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-4px);
+        }
+        
+        .feature-card h3 {
+            font-family: "Space Grotesk";
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--cyan);
+            margin-bottom: 12px;
+        }
+        
+        .feature-card p {
+            color: var(--ghost);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+        
+        .tool-box {
+            background: linear-gradient(135deg, rgba(56, 225, 240, 0.1), rgba(123, 228, 149, 0.05));
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .tool-box:hover {
+            border-color: var(--cyan);
+            background: linear-gradient(135deg, rgba(56, 225, 240, 0.15), rgba(123, 228, 149, 0.1));
+            transform: translateY(-6px);
+        }
+        
+        .tool-box h2 {
+            font-family: "Space Grotesk";
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: var(--paper);
+        }
+        
+        .tool-box p {
+            color: var(--ghost);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--cyan);
+            color: var(--ink);
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+        
+        .btn:hover {
+            background: var(--green);
+            transform: scale(1.05);
+        }
+        
+        .disclaimer {
+            background: rgba(255, 93, 115, 0.08);
+            border: 1px solid rgba(255, 93, 115, 0.3);
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 60px;
+            color: #FFB3BB;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        
+        .disclaimer strong {
+            color: #FF5D73;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 80px;
+            padding-top: 40px;
+            border-top: 1px solid var(--line);
+            color: var(--ghost);
+            font-size: 0.9rem;
+        }
+        
+        footer a {
+            color: var(--cyan);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>PADI Scuba Dive Log System</h1>
+            <p class="subtitle">A portable, web-based dive logging system with PADI Recreational Dive Planner calculations</p>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <h3>Comprehensive Logging</h3>
+                <p>Record all essential dive data: location, depth, bottom time, gas details, and environmental conditions.</p>
+            </div>
+            <div class="feature-card">
+                <h3>PADI Calculations</h3>
+                <p>Calculate pressure groups, NDL limits, and decompression requirements using RDP algorithms.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Offline Capable</h3>
+                <p>Works completely offline with local storage. No server or internet connection required for core features.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Responsive Design</h3>
+                <p>Professional dark-mode interface that works on desktop, tablet, and mobile devices.</p>
+            </div>
+        </div>
+        
+        <h2 style="text-align: center; font-family: 'Space Grotesk'; margin-bottom: 40px; font-size: 1.8rem;">Choose a Tool</h2>
+        
+        <div class="tools">
+            <a href="dive-log.html" class="tool-box">
+                <h2>Dive Log Form</h2>
+                <p>Record your scuba dive details including depth, time, gas type, and safety stops</p>
+                <span class="btn">Open Logger</span>
+            </a>
+            
+            <a href="dive_calculator_interface.html" class="tool-box">
+                <h2>PADI Calculator</h2>
+                <p>Calculate pressure groups, NDL, and decompression stops for your planned dives</p>
+                <span class="btn">Open Calculator</span>
+            </a>
+        </div>
+        
+        <div class="disclaimer">
+            <strong>Educational Use Only</strong> - This application is for educational and recreational planning purposes. Always consult official PADI tables and certified dive computers for actual diving operations. Dive safely and never dive alone.
+        </div>
+        
+        <footer>
+            <p><strong>PADI Scuba Dive Log System</strong> | <a href="README.md">Documentation</a> | <a href="https://github.com/ylau674/padi-scuba-dive-log">GitHub Repository</a></p>
+            <p style="margin-top: 16px; font-size: 0.85rem;">Version 1.0 | Maintained by Andy Lau | 2026</p>
+        </footer>
+    </div>
+</body>
+</html>
